@@ -3,6 +3,7 @@ faceattend.db
 dataset/
 __pycache__/
 capture_log.txt
+otp_log.txt
 attendance.csv
 students.csv
 reset_password.py

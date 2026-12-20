@@ -1,93 +1,274 @@
-<!-- login.html -->
 <!DOCTYPE html>
-<html lang="en"><head>
+<html lang="en">
+<head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>FaceAttend AI - Login</title>
+    <title>FaceAttend AI - College Login</title>
     <style>
         @import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Space+Grotesk:wght@500;700&display=swap');
         :root {
             --bg: #0d0f14; --surface: #13161e; --card: #1a1c28; --border: #252a38;
-            --accent: #4f46e5; --accent-hover: #6366f1; --red: #ef4444; --text: #e8eaf0; --muted: #6b7280;
+            --accent: #4f46e5; --accent-hover: #6366f1; --green: #22c55e; --red: #ef4444; --text: #e8eaf0; --muted: #9ca3af;
         }
         * { margin: 0; padding: 0; box-sizing: border-box; }
         body {
             background: var(--bg); color: var(--text); font-family: 'Inter', sans-serif;
-            display: flex; align-items: center; justify-content: center; min-height: 100vh;
+            display: flex; align-items: center; justify-content: center; min-height: 100vh; padding: 16px;
         }
         .login-card {
             background: var(--card); border: 1px solid var(--border); border-radius: 12px;
-            padding: 40px; width: 100%; max-width: 380px; box-shadow: 0 4px 20px rgba(0,0,0,0.15);
+            padding: 36px; width: 100%; max-width: 420px; box-shadow: 0 4px 20px rgba(0,0,0,0.2);
         }
         .logo { font-family: 'Space Grotesk', sans-serif; font-size: 22px; font-weight: 700; margin-bottom: 4px; display: flex; align-items: center; gap: 8px; }
-        .logo-dot { width: 10px; height: 10px; border-radius: 50%; background: #22c55e; box-shadow: 0 0 8px #22c55e; }
+        .logo-dot { width: 10px; height: 10px; border-radius: 50%; background: var(--green); box-shadow: 0 0 8px var(--green); }
         .logo span { color: #a78bfa; }
-        .sub { color: var(--muted); font-size: 13.5px; margin-bottom: 28px; }
+        .sub { color: var(--muted); font-size: 13.5px; margin-bottom: 22px; line-height: 1.45; }
+
+        .role-group {
+            display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin-bottom: 18px;
+        }
+        .role-btn {
+            background: #090a0f; border: 1px solid var(--border); color: var(--muted);
+            padding: 10px 6px; border-radius: 8px; cursor: pointer; font-size: 12px; font-weight: 600;
+            text-align: center; transition: border-color 0.15s ease, color 0.15s ease, background 0.15s ease;
+        }
+        .role-btn:hover { color: var(--text); border-color: #3b4258; }
+        .role-btn[aria-checked="true"] {
+            background: rgba(79, 70, 229, 0.18); border-color: var(--accent); color: #ffffff;
+        }
+
         label { font-size: 13px; color: var(--muted); font-weight: 500; display: block; margin-bottom: 6px; }
         input.form-input {
             width: 100%; padding: 12px; background: #090a0f; border: 1px solid var(--border); color: white;
             border-radius: 6px; margin-bottom: 16px; outline: none; font-family: 'Inter', sans-serif; font-size: 14px;
         }
         input.form-input:focus { border-color: var(--accent); }
+        input.otp-input {
+            letter-spacing: 0.35em; text-align: center; font-size: 20px; font-weight: 700; font-family: 'Space Grotesk', sans-serif;
+        }
         .btn-submit {
             background: var(--accent); color: white; padding: 12px 24px; border: none; border-radius: 6px;
             cursor: pointer; font-weight: 600; font-size: 14px; width: 100%; transition: background 0.15s ease;
         }
-        .btn-submit:hover { background: var(--accent-hover); }
+        .btn-submit:hover:not(:disabled) { background: var(--accent-hover); }
         .btn-submit:disabled { opacity: 0.6; cursor: not-allowed; }
+        .btn-secondary {
+            background: transparent; border: 1px solid var(--border); color: var(--muted);
+            padding: 10px 14px; border-radius: 6px; cursor: pointer; font-size: 13px; font-weight: 500; width: 100%;
+        }
+        .btn-secondary:hover:not(:disabled) { border-color: var(--accent); color: var(--text); }
+        .otp-actions { display: flex; gap: 10px; margin-top: 10px; }
+
+        .otp-info {
+            background: rgba(79, 70, 229, 0.1); border: 1px solid rgba(99, 102, 241, 0.35);
+            border-radius: 8px; padding: 12px; font-size: 12.5px; color: #c7d2fe; margin-bottom: 16px; line-height: 1.45;
+        }
         .error-msg { color: var(--red); font-size: 13px; margin-top: -6px; margin-bottom: 14px; display: none; }
+        .hidden { display: none; }
     </style>
 </head>
 <body>
-    <div class="login-card">
-        <div class="logo"><span class="logo-dot"></span>FaceAttend <span>AI System</span></div>
-        <div class="sub">Sign in to access the attendance dashboard</div>
-        <form id="loginForm" onsubmit="submitLogin(event)">
-            <label>Username</label>
-            <input type="text" id="username" class="form-input" required autocomplete="username">
-            <label>Password</label>
+    <main class="login-card">
+        <h1 class="logo"><span class="logo-dot" aria-hidden="true"></span>FaceAttend <span>AI System</span></h1>
+        <p class="sub">Authorized college access only. Select your role and verify your College ID with OTP.</p>
+
+        <form id="loginForm">
+            <label>College Role</label>
+            <div class="role-group" role="radiogroup" aria-label="College role">
+                <button type="button" class="role-btn" role="radio" aria-checked="true" data-role="admin">Administrative</button>
+                <button type="button" class="role-btn" role="radio" aria-checked="false" data-role="teacher">Teacher</button>
+                <button type="button" class="role-btn" role="radio" aria-checked="false" data-role="student">Student</button>
+            </div>
+
+            <label for="college-id" id="id-label">Administrative ID / Username</label>
+            <input type="text" id="college-id" class="form-input" required autocomplete="username" placeholder="e.g. ADMIN-001 or bimal" autofocus>
+
+            <label for="password">Password</label>
             <input type="password" id="password" class="form-input" required autocomplete="current-password">
-            <div class="error-msg" id="error-msg"></div>
-            <button type="submit" class="btn-submit" id="login-btn">Sign In</button>
+
+            <div class="error-msg" id="error-msg" role="alert"></div>
+            <button type="submit" class="btn-submit" id="login-btn">Verify ID &amp; Send OTP</button>
         </form>
-    </div>
+
+        <form id="otpForm" class="hidden">
+            <div class="otp-info" id="otp-info"></div>
+            <label for="otp-code">6-Digit OTP Verification Code</label>
+            <input type="text" id="otp-code" class="form-input otp-input" required inputmode="numeric" pattern="[0-9]{6}" maxlength="6" autocomplete="one-time-code" placeholder="000000">
+            <div class="error-msg" id="otp-error-msg" role="alert"></div>
+            <button type="submit" class="btn-submit" id="verify-otp-btn">Verify OTP &amp; Sign In</button>
+            <div class="otp-actions">
+                <button type="button" class="btn-secondary" id="back-to-login-btn">Back</button>
+                <button type="button" class="btn-secondary" id="resend-otp-btn">Resend OTP</button>
+            </div>
+        </form>
+    </main>
 
     <script>
-        async function submitLogin(e) {
+        const API_BASE = (window.location.protocol === 'file:' || (window.location.port && window.location.port !== '5000'))
+            ? 'http://127.0.0.1:5000'
+            : '';
+
+        const ROLE_UI = {
+            admin: { label: 'Administrative ID / Username', placeholder: 'e.g. ADMIN-001 or bimal' },
+            teacher: { label: 'Teacher College ID / Username', placeholder: 'e.g. T-101' },
+            student: { label: 'Student Registration / College ID', placeholder: 'e.g. 2301320056' }
+        };
+
+        let selectedRole = 'admin';
+        let activeChallengeToken = null;
+
+        document.querySelectorAll('.role-btn').forEach(btn => {
+            btn.addEventListener('click', () => {
+                selectedRole = btn.dataset.role;
+                document.querySelectorAll('.role-btn').forEach(b => {
+                    b.setAttribute('aria-checked', b === btn ? 'true' : 'false');
+                });
+                const cfg = ROLE_UI[selectedRole];
+                document.getElementById('id-label').textContent = cfg.label;
+                document.getElementById('college-id').placeholder = cfg.placeholder;
+                document.getElementById('error-msg').style.display = 'none';
+            });
+        });
+
+        async function redirectIfAuthenticated() {
+            try {
+                const res = await fetch(`${API_BASE}/api/session`, { credentials: 'include' });
+                if (!res.ok) return;
+                const data = await res.json();
+                if (data.logged_in) {
+                    window.location.href = 'index.html';
+                }
+            } catch (_) {
+                // Backend offline
+            }
+        }
+
+        function showOtpStep(data) {
+            activeChallengeToken = data.challenge_token;
+            document.getElementById('loginForm').classList.add('hidden');
+            document.getElementById('otpForm').classList.remove('hidden');
+            document.getElementById('otp-info').textContent =
+                `ID '${data.college_id}' (${data.role}) verified. ${data.message}`;
+            document.getElementById('otp-error-msg').style.display = 'none';
+            document.getElementById('otp-code').value = '';
+            document.getElementById('otp-code').focus();
+        }
+
+        document.getElementById('back-to-login-btn').addEventListener('click', () => {
+            activeChallengeToken = null;
+            document.getElementById('otpForm').classList.add('hidden');
+            document.getElementById('loginForm').classList.remove('hidden');
+            document.getElementById('otp-error-msg').style.display = 'none';
+        });
+
+        document.getElementById('loginForm').addEventListener('submit', async (e) => {
             e.preventDefault();
             const btn = document.getElementById('login-btn');
             const errorEl = document.getElementById('error-msg');
             errorEl.style.display = 'none';
             btn.disabled = true;
-            btn.innerText = "Signing in...";
+            btn.textContent = 'Verifying ID...';
 
             try {
-                const res = await fetch('http://127.0.0.1:5000/api/login', {
+                const res = await fetch(`${API_BASE}/api/login`, {
                     method: 'POST',
-                    headers: {'Content-Type': 'application/json'},
+                    headers: { 'Content-Type': 'application/json' },
                     credentials: 'include',
                     body: JSON.stringify({
-                        username: document.getElementById('username').value,
+                        role: selectedRole,
+                        collegeId: document.getElementById('college-id').value.trim(),
                         password: document.getElementById('password').value
                     })
                 });
                 const data = await res.json();
 
                 if (!res.ok) {
-                    errorEl.innerText = data.error || "Login failed";
+                    errorEl.textContent = data.error || 'Login failed';
                     errorEl.style.display = 'block';
                     return;
                 }
 
-                window.location.href = 'index.html'; // adjust to your dashboard filename
+                if (data.otp_required) {
+                    showOtpStep(data);
+                    return;
+                }
+
+                window.location.href = 'index.html';
             } catch (err) {
-                errorEl.innerText = "Could not reach the server.";
+                errorEl.textContent = 'Could not reach the server.';
                 errorEl.style.display = 'block';
             } finally {
                 btn.disabled = false;
-                btn.innerText = "Sign In";
+                btn.textContent = 'Verify ID & Send OTP';
             }
-        }
+        });
+
+        document.getElementById('otpForm').addEventListener('submit', async (e) => {
+            e.preventDefault();
+            const btn = document.getElementById('verify-otp-btn');
+            const errorEl = document.getElementById('otp-error-msg');
+            errorEl.style.display = 'none';
+            btn.disabled = true;
+            btn.textContent = 'Verifying OTP...';
+
+            try {
+                const res = await fetch(`${API_BASE}/api/login/verify-otp`, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    credentials: 'include',
+                    body: JSON.stringify({
+                        challenge_token: activeChallengeToken,
+                        otp: document.getElementById('otp-code').value.trim()
+                    })
+                });
+                const data = await res.json();
+
+                if (!res.ok) {
+                    errorEl.textContent = data.error || 'OTP verification failed';
+                    errorEl.style.display = 'block';
+                    return;
+                }
+
+                window.location.href = 'index.html';
+            } catch (err) {
+                errorEl.textContent = 'Could not reach the server.';
+                errorEl.style.display = 'block';
+            } finally {
+                btn.disabled = false;
+                btn.textContent = 'Verify OTP & Sign In';
+            }
+        });
+
+        document.getElementById('resend-otp-btn').addEventListener('click', async () => {
+            const btn = document.getElementById('resend-otp-btn');
+            const errorEl = document.getElementById('otp-error-msg');
+            errorEl.style.display = 'none';
+            btn.disabled = true;
+            btn.textContent = 'Sending...';
+            try {
+                const res = await fetch(`${API_BASE}/api/login/resend-otp`, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    credentials: 'include',
+                    body: JSON.stringify({ challenge_token: activeChallengeToken })
+                });
+                const data = await res.json();
+                if (!res.ok) {
+                    errorEl.textContent = data.error || 'Could not resend OTP';
+                    errorEl.style.display = 'block';
+                    return;
+                }
+                showOtpStep(data);
+            } catch (_) {
+                errorEl.textContent = 'Could not reach the server.';
+                errorEl.style.display = 'block';
+            } finally {
+                btn.disabled = false;
+                btn.textContent = 'Resend OTP';
+            }
+        });
+
+        redirectIfAuthenticated();
     </script>
 </body>
 </html>

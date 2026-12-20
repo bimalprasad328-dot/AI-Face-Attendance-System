@@ -1,3 +1,28 @@
 {
-    "python-envs.defaultEnvManager": "ms-python.python:system"
+    "python-envs.defaultEnvManager": "ms-python.python:system",
+    "cSpell.words": [
+        "autoscan",
+        "Bhubaneswar",
+        "Bimal",
+        "bimalprasad",
+        "changeme",
+        "dlib",
+        "dotenv",
+        "DSHOW",
+        "faceattend",
+        "frombuffer",
+        "frontalface",
+        "groq",
+        "haarcascade",
+        "haarcascades",
+        "imdecode",
+        "IMREAD",
+        "imshow",
+        "imwrite",
+        "npimg",
+        "numpy",
+        "pycache",
+        "Recognised",
+        "regno"
+    ]
 }

@@ -1,480 +1,308 @@
-<!-- Frontend UI Dashboard -->
 <!DOCTYPE html>
-<html lang="en"><head>
+<html lang="en">
+<head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>FaceAttend AI System</title>
-    <style>
-        @import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Space+Grotesk:wght@500;700&display=swap');
-        :root {
-            --bg: #0d0f14; --surface: #13161e; --card: #1a1c28; --border: #252a38;
-            --accent: #4f46e5; --accent-hover: #6366f1; --green: #22c55e; --red: #ef4444;
-            --text: #e8eaf0; --muted: #6b7280;
-        }
-        * { margin: 0; padding: 0; box-sizing: border-box; }
-        body {
-            background: var(--bg); color: var(--text); font-family: 'Inter', sans-serif;
-            display: flex; flex-direction: column; min-height: 100vh;
-        }
-        header {
-            background: var(--surface); padding: 15px 40px; border-bottom: 1px solid var(--border);
-            display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 12px;
-        }
-        .logo { font-family: 'Space Grotesk', sans-serif; font-size: 20px; font-weight: 700; display: flex; align-items: center; gap: 8px; }
-        .logo-dot { width: 10px; height: 10px; border-radius: 50%; background: var(--green); box-shadow: 0 0 8px var(--green); }
-        .logo span { color: #a78bfa; }
-        nav { display: flex; gap: 8px; margin-left: 40px; flex: 1; flex-wrap: wrap; }
-        nav button {
-            background: transparent; border: none; color: var(--muted); font-size: 14px; font-weight: 500;
-            padding: 8px 16px; cursor: pointer; border-radius: 6px; display: flex; align-items: center; gap: 8px;
-            transition: background 0.15s ease, color 0.15s ease;
-        }
-        nav button:hover { background: rgba(255,255,255,0.04); color: var(--text); }
-        nav button.active { color: var(--text); background: var(--card); border-bottom: 2px solid var(--accent); }
-        .header-right { display: flex; align-items: center; gap: 16px; }
-        .engine-badge { font-size: 13px; color: var(--green); font-weight: 600; display: flex; align-items: center; gap: 6px; }
-        .engine-badge .pulse { width: 8px; height: 8px; border-radius: 50%; background: var(--green); animation: pulse 2s infinite; }
-        @keyframes pulse { 0%, 100% { opacity: 1; } 50% { opacity: 0.35; } }
-        .user-badge { font-size: 13px; color: var(--muted); display: flex; align-items: center; gap: 10px; }
-        .btn-logout {
-            background: transparent; border: 1px solid var(--border); color: var(--muted);
-            padding: 6px 14px; border-radius: 6px; cursor: pointer; font-size: 13px;
-            transition: border-color 0.15s ease, color 0.15s ease;
-        }
-        .btn-logout:hover { border-color: var(--red); color: var(--red); }
-
-        .main-container { flex: 1; padding: 40px; }
-        .page { display: none; }
-        .page.active { display: block; animation: fadeIn 0.25s ease; }
-        @keyframes fadeIn { from { opacity: 0; transform: translateY(4px); } to { opacity: 1; transform: translateY(0); } }
-        h2 { font-family: 'Space Grotesk', sans-serif; font-size: 24px; margin-bottom: 4px; }
-        .sub { color: var(--muted); font-size: 14px; margin-bottom: 20px; }
-
-        .ai-insight-banner {
-            background: linear-gradient(90deg, rgba(79,70,229,0.12) 0%, rgba(167,139,250,0.05) 100%);
-            border: 1px dashed rgba(167,139,250,0.3); padding: 14px 20px; border-radius: 10px;
-            font-size: 13.5px; margin-bottom: 30px; display: flex; align-items: center; gap: 12px;
-            color: #c084fc; line-height: 1.4;
-        }
-        .ai-insight-banner svg { flex-shrink: 0; }
-
-        .stats-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 24px; margin-bottom: 30px; }
-        .card {
-            background: var(--card); border: 1px solid var(--border); border-radius: 12px; padding: 24px;
-            box-shadow: 0 4px 20px rgba(0,0,0,0.15); transition: border-color 0.2s ease;
-        }
-        .card:hover { border-color: #2f3546; }
-        .card .title { font-size: 12px; text-transform: uppercase; color: var(--muted); font-weight: 600; letter-spacing: 0.03em; }
-        .card .value { font-size: 36px; font-family: 'Space Grotesk', sans-serif; font-weight: 700; margin-top: 10px; }
-        .dashboard-row { display: grid; grid-template-columns: 1fr 1fr; gap: 24px; }
-        @media (max-width: 900px) { .dashboard-row, .attendance-workspace { grid-template-columns: 1fr; } }
-
-        .card-heading { font-size: 15px; font-weight: 600; margin-bottom: 15px; display: flex; align-items: center; gap: 8px; color: var(--text); }
-        .list-item {
-            display: flex; justify-content: space-between; align-items: center; padding: 14px 4px;
-            border-bottom: 1px solid var(--border); transition: background 0.15s ease; border-radius: 6px;
-        }
-        .list-item:hover { background: rgba(255,255,255,0.02); }
-        .list-item:last-child { border: none; }
-        .empty-state { color: var(--muted); font-size: 13.5px; padding: 20px 4px; text-align: center; }
-
-        .badge { font-size: 11px; padding: 4px 10px; border-radius: 100px; font-weight: 600; text-transform: capitalize; }
-        .badge.present { background: rgba(34, 197, 94, 0.15); color: var(--green); }
-        .badge.absent { background: rgba(239, 68, 68, 0.15); color: var(--red); }
-        .badge.male { background: rgba(59, 130, 246, 0.15); color: #3b82f6; }
-        .badge.female { background: rgba(236, 72, 153, 0.15); color: #ec4899; }
-
-        .attendance-workspace { display: grid; grid-template-columns: 1.2fr 1fr; gap: 30px; }
-        #video { width: 100%; height: 360px; background: #040508; border-radius: 12px; border: 1px solid var(--border); object-fit: cover; }
-        .status-banner {
-            margin-top: 16px; background: var(--card); border: 1px solid var(--border); padding: 16px;
-            border-radius: 8px; text-align: center; font-weight: 600; font-size: 14px;
-        }
-        .ledger-container { height: 360px; overflow-y: auto; }
-
-        label { font-size: 13px; color: var(--muted); font-weight: 500; display: block; margin-bottom: 6px; }
-        input.form-input, select.form-input {
-            width: 100%; padding: 12px; background: #090a0f; border: 1px solid var(--border); color: white;
-            border-radius: 6px; margin-bottom: 16px; outline: none; font-family: 'Inter', sans-serif; font-size: 14px;
-            transition: border-color 0.15s ease;
-        }
-        input.form-input:focus, select.form-input:focus { border-color: var(--accent); }
-        .btn-submit {
-            background: var(--accent); color: white; padding: 12px 24px; border: none; border-radius: 6px;
-            cursor: pointer; font-weight: 600; font-size: 14px; transition: background 0.15s ease; width: 100%;
-        }
-        .btn-submit:hover { background: var(--accent-hover); }
-        .btn-submit:disabled { opacity: 0.6; cursor: not-allowed; }
-
-        table { width: 100%; border-collapse: collapse; margin-top: 15px; }
-        th, td { padding: 12px; text-align: left; border-bottom: 1px solid var(--border); }
-        th { color: var(--muted); font-size: 12px; text-transform: uppercase; letter-spacing: 0.03em; }
-        tbody tr { transition: background 0.15s ease; }
-        tbody tr:hover { background: rgba(255,255,255,0.02); }
-        .hidden { display: none; }
-
-        .download-bar { display: flex; align-items: center; gap: 10px; }
-        .date-input {
-            padding: 10px 12px; background: #090a0f; border: 1px solid var(--border); color: white;
-            border-radius: 6px; outline: none; font-family: 'Inter', sans-serif; font-size: 14px;
-        }
-        .date-input:focus { border-color: var(--accent); }
-        .btn-download {
-            background: var(--accent); color: white; padding: 10px 20px; border: none; border-radius: 6px;
-            cursor: pointer; font-weight: 600; font-size: 14px; width: auto; white-space: nowrap;
-            transition: background 0.15s ease;
-        }
-        .btn-download:hover { background: var(--accent-hover); }
-
-        ::-webkit-scrollbar { width: 8px; }
-        ::-webkit-scrollbar-track { background: transparent; }
-        ::-webkit-scrollbar-thumb { background: var(--border); border-radius: 4px; }
-    </style>
+    <link rel="stylesheet" href="styles.css">
 </head>
 <body>
 
-    <header>
-        <div class="logo"><span class="logo-dot"></span>FaceAttend <span>AI System</span></div>
-        <nav>
-            <button class="active" onclick="switchPage('dashboard', this)">Dashboard</button>
-            <button onclick="switchPage('attendance', this)">Take Attendance</button>
-            <button onclick="switchPage('enroll', this)">Enroll Student</button>
-            <button onclick="switchPage('records', this)">Records</button>
-        </nav>
-        <div class="header-right">
-            <div class="user-badge" id="user-badge"></div>
-            <button class="btn-logout" onclick="openSettings()">Account</button>
-            <button class="btn-logout" onclick="logout()">Logout</button>
-            <div class="engine-badge"><span class="pulse"></span>Groq Core Synchronized</div>
-        </div>
-    </header>
-
-    <div class="main-container">
-
-        <div id="dashboard" class="page active">
-            <h2>Overview</h2>
-            <div class="sub">Today's attendance summary and recent activity</div>
-
-            <div class="ai-insight-banner">
-                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 2L2 7l10 5 10-5-10-5z"/><path d="M2 17l10 5 10-5M2 12l10 5 10-5"/></svg>
-                <div id="ai-insight-text">Analyzing attendance data...</div>
-            </div>
-
-            <div class="stats-grid">
-                <div class="card"><div class="title">Enrolled Students</div><div id="stat-enrolled" class="value" style="color: #60a5fa;">0</div></div>
-                <div class="card"><div class="title">Present Today</div><div id="stat-present" class="value" style="color: var(--green);">0</div></div>
-                <div class="card"><div class="title">Absent Today</div><div id="stat-absent" class="value" style="color: var(--red);">0</div></div>
-            </div>
-            <div class="dashboard-row">
-                <div class="card">
-                    <div class="card-heading">Today's Live Performance Logs</div>
-                    <div id="recent-log-container"></div>
-                </div>
-                <div class="card">
-                    <div class="card-heading">Enrolled Student Index</div>
-                    <div id="student-list-container"></div>
-                </div>
-            </div>
-        </div>
-
-        <div id="attendance" class="page">
-            <h2>Live AI Recognition Engine</h2><div class="sub">Dynamic verification loop running every 1.5 seconds.</div>
-            <div class="attendance-workspace">
-                <div class="card" style="padding: 16px;">
-                    <video id="video" autoplay muted></video>
-                    <canvas id="canvas" width="640" height="480" class="hidden"></canvas>
-                    <div class="status-banner" id="status-banner">Starting camera...</div>
-                </div>
-                <div class="card" style="display:flex; flex-direction:column;">
-                    <div class="card-heading">Today's Attendance Status Ledger</div>
-                    <div class="ledger-container" id="live-ledger-target"></div>
-                </div>
-            </div>
-        </div>
-
-        <div id="enroll" class="page">
-            <h2>Enroll New Student Profile</h2><div class="sub">Creates student profile entry and runs automated camera capture script.</div>
-            <div class="card" style="max-width: 460px;">
-                <form id="enrollForm" onsubmit="submitEnrollment(event)">
-                    <label>Full Name</label><input type="text" id="form-name" class="form-input" required placeholder="e.g. Bimal">
-                    <label>Registration Number</label><input type="text" id="form-reg" class="form-input" required placeholder="e.g. 2301320059">
-                    <label>Gender</label>
-                    <select id="form-gender" class="form-input"><option value="Male">Male</option><option value="Female">Female</option></select>
-                    <label>Age</label><input type="number" id="form-age" class="form-input" required placeholder="20">
-                    <label>Class / Section</label><input type="text" id="form-class" class="form-input" required placeholder="e.g. CSE-3A">
-                    <button type="submit" class="btn-submit" id="enroll-btn">Start Capture Process</button>
-                </form>
-            </div>
-        </div>
-
-        <div id="records" class="page">
-            <div style="display:flex; justify-content:space-between; align-items:flex-end; flex-wrap:wrap; gap:12px;">
+    <div class="app-shell">
+        <aside class="sidebar">
+            <div class="brand">
+                <span class="logo-dot" aria-hidden="true"></span>
                 <div>
-                    <h2>Attendance Log Ledger</h2><div class="sub">Historical workspace storage records.</div>
-                </div>
-                <div class="download-bar">
-                    <input type="date" id="download-date" class="date-input">
-                    <button onclick="downloadCsv()" class="btn-download">Download CSV</button>
+                    <div class="brand-title">FaceAttend <span>AI</span></div>
+                    <div class="brand-sub">College Attendance Suite</div>
                 </div>
             </div>
-            <div class="card">
-                <table id="records-table"><thead><tr><th>Timestamp</th><th>Name</th><th>Status</th></tr></thead><tbody id="records-table-body"></tbody></table>
+
+            <div>
+                <div class="nav-section-label">Workspace</div>
+                <nav class="sidebar-nav" aria-label="Main navigation">
+                    <button type="button" class="nav-btn active" data-page="dashboard">
+                        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><rect x="3" y="3" width="7" height="7"/><rect x="14" y="3" width="7" height="7"/><rect x="14" y="14" width="7" height="7"/><rect x="3" y="14" width="7" height="7"/></svg>
+                        Dashboard
+                    </button>
+                    <button type="button" class="nav-btn" data-page="attendance" id="nav-attendance-btn">
+                        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z"/><circle cx="12" cy="13" r="4"/></svg>
+                        Take Attendance
+                    </button>
+                    <button type="button" class="nav-btn" data-page="enroll" id="nav-enroll-btn">
+                        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M16 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="8.5" cy="7" r="4"/><line x1="20" y1="8" x2="20" y2="14"/><line x1="23" y1="11" x2="17" y2="11"/></svg>
+                        Enroll &amp; Recapture
+                    </button>
+                    <button type="button" class="nav-btn" data-page="records">
+                        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="16" y1="13" x2="8" y2="13"/><line x1="16" y1="17" x2="8" y2="17"/></svg>
+                        Records
+                    </button>
+                    <button type="button" class="nav-btn hidden" data-page="users" id="nav-users-btn">
+                        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>
+                        Administrative
+                    </button>
+                </nav>
             </div>
-        </div>
-    </div>
 
-    <!-- Account Settings Modal -->
-    <div id="settings-modal" class="hidden" style="position:fixed; inset:0; background:rgba(0,0,0,0.6); z-index:100; align-items:center; justify-content:center;">
-        <div class="card" style="max-width:400px; width:90%;">
-            <div class="card-heading">Account Settings</div>
-            <form id="settingsForm" onsubmit="submitCredentialChange(event)">
-                <label>Current Password</label>
-                <input type="password" id="settings-current-password" class="form-input" required>
-                <label>New Username (optional)</label>
-                <input type="text" id="settings-new-username" class="form-input" placeholder="Leave blank to keep current">
-                <label>New Password (optional)</label>
-                <input type="password" id="settings-new-password" class="form-input" placeholder="Leave blank to keep current">
-                <div class="error-msg" id="settings-error" style="color:var(--red); font-size:13px; margin-bottom:14px; display:none;"></div>
-                <div style="display:flex; gap:10px;">
-                    <button type="button" class="btn-logout" style="width:100%;" onclick="closeSettings()">Cancel</button>
-                    <button type="submit" class="btn-submit" id="settings-save-btn">Save</button>
+            <div class="sidebar-footer">
+                <div class="engine-badge"><span class="pulse" aria-hidden="true"></span>Groq AI Synchronized</div>
+                <div class="user-card">
+                    <div class="user-card-name" id="user-card-name">Loading...</div>
+                    <div class="user-card-meta" id="user-card-meta">Verifying session</div>
                 </div>
-            </form>
-        </div>
-    </div>
+                <div class="sidebar-actions">
+                    <button type="button" class="btn-secondary" id="open-settings-btn">Account</button>
+                    <button type="button" class="btn-logout" id="logout-btn">Logout</button>
+                </div>
+            </div>
+        </aside>
 
-    <script>
-        const API_BASE = 'http://127.0.0.1:5000';
+        <div class="workspace">
+            <header class="topbar">
+                <div>
+                    <h1 class="topbar-title" id="topbar-title">Dashboard</h1>
+                    <p class="topbar-sub" id="topbar-sub">Real-time attendance summary, live logs, and student roster</p>
+                </div>
+                <div class="topbar-date" id="topbar-date"></div>
+            </header>
 
-        function openSettings() {
-            document.getElementById('settings-modal').style.display = 'flex';
-            document.getElementById('settings-modal').classList.remove('hidden');
-        }
-        function closeSettings() {
-            document.getElementById('settings-modal').style.display = 'none';
-            document.getElementById('settingsForm').reset();
-            document.getElementById('settings-error').style.display = 'none';
-        }
+            <main class="main-container">
+                <div class="capture-status-banner" id="capture-status-banner" role="status" aria-live="polite">
+                    <span id="capture-status-text"></span>
+                    <button type="button" class="btn-secondary" id="dismiss-capture-banner" style="display:none;">Dismiss</button>
+                </div>
 
-        async function submitCredentialChange(e) {
-            e.preventDefault();
-            const btn = document.getElementById('settings-save-btn');
-            const errorEl = document.getElementById('settings-error');
-            errorEl.style.display = 'none';
-            btn.disabled = true;
-            btn.innerText = "Saving...";
+                <section id="dashboard" class="page active">
+                    <div class="ai-insight-banner">
+                        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M12 2L2 7l10 5 10-5-10-5z"/><path d="M2 17l10 5 10-5M2 12l10 5 10-5"/></svg>
+                        <div id="ai-insight-text">Analyzing attendance data...</div>
+                    </div>
 
-            try {
-                const res = await fetch(`${API_BASE}/api/change-credentials`, {
-                    method: 'POST',
-                    credentials: 'include',
-                    headers: {'Content-Type': 'application/json'},
-                    body: JSON.stringify({
-                        currentPassword: document.getElementById('settings-current-password').value,
-                        newUsername: document.getElementById('settings-new-username').value,
-                        newPassword: document.getElementById('settings-new-password').value
-                    })
-                });
-                const data = await res.json();
+                    <div class="stats-grid">
+                        <div class="card kpi-card"><div class="title">Enrolled Students</div><div id="stat-enrolled" class="value" style="color: #60a5fa;">0</div></div>
+                        <div class="card kpi-card"><div class="title">Present Today</div><div id="stat-present" class="value" style="color: var(--green);">0</div></div>
+                        <div class="card kpi-card"><div class="title">Absent Today</div><div id="stat-absent" class="value" style="color: var(--red);">0</div></div>
+                        <div class="card kpi-card"><div class="title">Attendance Rate</div><div id="stat-rate" class="value" style="color: #a78bfa;">0%</div></div>
+                    </div>
 
-                if (!res.ok) {
-                    errorEl.innerText = data.error || "Could not update credentials";
-                    errorEl.style.display = 'block';
-                    return;
-                }
-
-                alert("Account updated. Please log in again with your new credentials.");
-                await logout();
-            } catch (err) {
-                errorEl.innerText = "Could not reach the server.";
-                errorEl.style.display = 'block';
-            } finally {
-                btn.disabled = false;
-                btn.innerText = "Save";
-            }
-        }
-
-        const video = document.getElementById('video');
-        const canvas = document.getElementById('canvas');
-        const context = canvas.getContext('2d');
-        const statusBanner = document.getElementById('status-banner');
-        let cameraStream = null;
-        let recognizeInterval = null;
-
-        // ---------- Session guard ----------
-        // Runs on page load. Bounces to login.html if nobody's signed in,
-        // otherwise shows who's logged in in the header.
-        async function checkSession() {
-            try {
-                const res = await fetch(`${API_BASE}/api/session`, { credentials: 'include' });
-                const data = await res.json();
-                if (!data.logged_in) {
-                    window.location.href = 'login.html';
-                    return;
-                }
-                document.getElementById('user-badge').innerText = `${data.username} (${data.role})`;
-            } catch (err) {
-                window.location.href = 'login.html';
-            }
-        }
-
-        async function logout() {
-            await fetch(`${API_BASE}/api/logout`, { method: 'POST', credentials: 'include' });
-            window.location.href = 'login.html';
-        }
-
-        function switchPage(pageId, btn) {
-            document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
-            document.querySelectorAll('nav button').forEach(b => b.classList.remove('active'));
-            document.getElementById(pageId).classList.add('active');
-            btn.classList.add('active');
-            fetchDashboardStats();
-
-            if (pageId === 'attendance') {
-                startCamera();
-            } else {
-                stopCamera();
-            }
-
-            if (pageId === 'records') {
-                const dateInput = document.getElementById('download-date');
-                if (!dateInput.value) dateInput.value = new Date().toISOString().slice(0, 10);
-            }
-        }
-
-        async function startCamera() {
-            if (cameraStream) return; // already running
-            try {
-                cameraStream = await navigator.mediaDevices.getUserMedia({ video: true });
-                video.srcObject = cameraStream;
-                statusBanner.innerHTML = "Scanning actively...";
-                if (!recognizeInterval) recognizeInterval = setInterval(captureAndRecognize, 1500);
-            } catch (err) {
-                statusBanner.innerHTML = "<span style='color: var(--red);'>Camera Device Offline</span>";
-            }
-        }
-
-        function stopCamera() {
-            if (cameraStream) {
-                cameraStream.getTracks().forEach(track => track.stop());
-                cameraStream = null;
-                video.srcObject = null;
-            }
-            if (recognizeInterval) {
-                clearInterval(recognizeInterval);
-                recognizeInterval = null;
-            }
-        }
-
-        async function fetchDashboardStats() {
-            try {
-                const res = await fetch(`${API_BASE}/api/stats`, { credentials: 'include' });
-
-                if (res.status === 401) {
-                    window.location.href = 'login.html';
-                    return;
-                }
-
-                const data = await res.json();
-
-                document.getElementById('stat-enrolled').innerText = data.total_enrolled;
-                document.getElementById('stat-present').innerText = data.present_today;
-                document.getElementById('stat-absent').innerText = data.absent_today;
-                document.getElementById('ai-insight-text').innerText = data.ai_insight;
-
-                const sortedLogs = data.today_logs.sort((a,b) => (a.Status === 'Present' ? -1 : 1));
-
-                document.getElementById('recent-log-container').innerHTML = sortedLogs.length
-                    ? sortedLogs.map(log => `
-                        <div class="list-item"><div><strong>${log.Name}</strong></div><span class="badge ${log.Status.toLowerCase()}">${log.Status}</span></div>
-                    `).join('')
-                    : `<div class="empty-state">No activity recorded yet today.</div>`;
-
-                document.getElementById('student-list-container').innerHTML = data.students_list.length
-                    ? data.students_list.map(s => `
-                        <div class="list-item"><div><strong>${s.Name}</strong> &nbsp;&nbsp; <span style="color:var(--muted); font-size:13px;">${s.RegNo}</span></div><span class="badge ${s.Gender.toLowerCase()}">${s.Gender}</span></div>
-                    `).join('')
-                    : `<div class="empty-state">No students enrolled yet.</div>`;
-
-                document.getElementById('records-table-body').innerHTML = data.today_logs.length
-                    ? data.today_logs.map(log => `
-                        <tr><td>${log.Timestamp}</td><td><strong>${log.Name}</strong></td><td><span class="badge ${log.Status.toLowerCase()}">${log.Status}</span></td></tr>
-                    `).join('')
-                    : `<tr><td colspan="3" class="empty-state">No records yet.</td></tr>`;
-
-                document.getElementById('live-ledger-target').innerHTML = sortedLogs.length
-                    ? sortedLogs.map(log => `
-                        <div class="list-item">
-                            <div><strong>${log.Name}</strong> <br/> <span style="font-size:11px; color:var(--muted);">${log.Timestamp}</span></div>
-                            <span class="badge ${log.Status.toLowerCase()}">${log.Status}</span>
+                    <div class="dashboard-row">
+                        <div class="card">
+                            <div class="card-heading">Today's Live Performance Logs</div>
+                            <div id="recent-log-container" class="scrollable-panel"></div>
                         </div>
-                    `).join('')
-                    : `<div class="empty-state">No attendance logged yet today.</div>`;
-            } catch (err) { console.error("Data tracking framework linkage down."); }
-        }
+                        <div class="card">
+                            <div class="card-heading">
+                                <span id="student-index-heading">Enrolled Student Index</span>
+                                <search id="student-search-wrap">
+                                    <input type="search" id="student-search" class="search-input" placeholder="Search name, reg no, class..." aria-label="Search enrolled students">
+                                </search>
+                            </div>
+                            <div id="student-list-container" class="scrollable-panel"></div>
+                        </div>
+                    </div>
+                </section>
 
-        async function captureAndRecognize() {
-            if (!cameraStream) return;
-            context.drawImage(video, 0, 0, 640, 480);
-            canvas.toBlob(async (blob) => {
-                const formData = new FormData();
-                formData.append('image', blob, 'autoscan.jpg');
-                try {
-                    await fetch(`${API_BASE}/api/recognize`, {
-                        method: 'POST',
-                        credentials: 'include',
-                        body: formData
-                    });
-                    fetchDashboardStats();
-                    statusBanner.innerHTML = "Scanning actively...";
-                } catch (err) {
-                    statusBanner.innerHTML = "<span style='color:var(--red)'>Backend Offline</span>";
-                }
-            }, 'image/jpeg');
-        }
+                <section id="attendance" class="page">
+                    <div class="attendance-workspace">
+                        <div class="card">
+                            <div class="video-stage">
+                                <video id="video" autoplay muted playsinline></video>
+                                <canvas id="overlay-canvas"></canvas>
+                            </div>
+                            <canvas id="canvas" width="640" height="480" class="hidden"></canvas>
+                            <div class="camera-controls">
+                                <button type="button" class="btn-secondary" id="toggle-scan-btn">Pause Scanning</button>
+                                <label class="toggle-label" for="chime-toggle">
+                                    <input type="checkbox" id="chime-toggle" checked>
+                                    Play chime on new check-in
+                                </label>
+                            </div>
+                            <div class="status-banner" id="status-banner">Starting camera...</div>
+                        </div>
+                        <div class="card">
+                            <div class="card-heading">Today's Attendance Status Ledger</div>
+                            <div class="scrollable-panel" id="live-ledger-target"></div>
+                        </div>
+                    </div>
+                </section>
 
-        async function submitEnrollment(e) {
-            e.preventDefault();
-            const btn = document.getElementById('enroll-btn');
-            btn.disabled = true;
-            btn.innerText = "Starting camera capture...";
-            const payload = {
-                name: document.getElementById('form-name').value,
-                regNo: document.getElementById('form-reg').value,
-                gender: document.getElementById('form-gender').value,
-                age: document.getElementById('form-age').value,
-                classSection: document.getElementById('form-class').value
-            };
-            try {
-                const res = await fetch(`${API_BASE}/api/enroll`, {
-                    method: 'POST',
-                    credentials: 'include',
-                    headers: {'Content-Type': 'application/json'},
-                    body: JSON.stringify(payload)
-                });
-                const data = await res.json();
-                alert(data.message);
-                document.getElementById('enrollForm').reset();
-                fetchDashboardStats();
-            } catch (err) {
-                alert("Failed to trigger capture runtime.");
-            } finally {
-                btn.disabled = false;
-                btn.innerText = "Start Capture Process";
-            }
-        }
+                <section id="enroll" class="page">
+                    <div class="two-col-grid">
+                        <div class="card">
+                            <div class="card-heading">New Student Enrollment</div>
+                            <form id="enrollForm">
+                                <div class="form-grid-2">
+                                    <div>
+                                        <label for="form-name">Full Name</label>
+                                        <input type="text" id="form-name" class="form-input" required placeholder="e.g. Bimal">
+                                    </div>
+                                    <div>
+                                        <label for="form-reg">Registration Number</label>
+                                        <input type="text" id="form-reg" class="form-input" required placeholder="e.g. 2301320059">
+                                    </div>
+                                </div>
+                                <div class="form-grid-2">
+                                    <div>
+                                        <label for="form-gender">Gender</label>
+                                        <select id="form-gender" class="form-input">
+                                            <option value="Male">Male</option>
+                                            <option value="Female">Female</option>
+                                        </select>
+                                    </div>
+                                    <div>
+                                        <label for="form-age">Age</label>
+                                        <input type="number" id="form-age" class="form-input" required min="1" max="120" placeholder="20">
+                                    </div>
+                                </div>
+                                <label for="form-class">Class / Section</label>
+                                <input type="text" id="form-class" class="form-input" required placeholder="e.g. CSE-3A">
+                                <div id="enroll-teacher-group" class="hidden">
+                                    <label for="form-teacher">Assign Teacher (optional)</label>
+                                    <select id="form-teacher" class="form-input"></select>
+                                </div>
 
-        // Now hits the role-filtered server-side download route directly -
-        // admins get everyone's records, teachers only get their own class's.
-        async function downloadCsv() {
-            const dateInput = document.getElementById('download-date');
-            const selectedDate = dateInput.value || new Date().toISOString().slice(0, 10);
-            window.location.href = `${API_BASE}/api/attendance/download?date=${selectedDate}`;
-        }
+                                <div class="portal-box">
+                                    <label class="toggle-label" for="enroll-create-login">
+                                        <input type="checkbox" id="enroll-create-login">
+                                        Create Student Portal Login &amp; OTP Access
+                                    </label>
+                                    <div id="enroll-login-fields" class="hidden" style="margin-top: 12px;">
+                                        <label for="enroll-student-email">Student Email (for OTP delivery)</label>
+                                        <input type="email" id="enroll-student-email" class="form-input" placeholder="e.g. student@college.edu">
+                                        <label for="enroll-student-password">Initial Portal Password</label>
+                                        <input type="password" id="enroll-student-password" class="form-input" minlength="4" placeholder="At least 4 characters" autocomplete="new-password">
+                                        <label class="toggle-label" for="enroll-otp-enabled">
+                                            <input type="checkbox" id="enroll-otp-enabled" checked>
+                                            Require 6-digit OTP verification on student login
+                                        </label>
+                                    </div>
+                                </div>
 
-        checkSession();
-        fetchDashboardStats();
-        setInterval(fetchDashboardStats, 7000);
-    </script>
+                                <button type="submit" class="btn-submit" id="enroll-btn">Start Capture Process</button>
+                                <div class="feedback-msg" id="enroll-feedback" role="status"></div>
+                            </form>
+                        </div>
+
+                        <div class="card">
+                            <div class="card-heading">Recapture Existing Student Faces</div>
+                            <p class="sub">Select an enrolled student to replace their saved face samples and open the camera capture window.</p>
+                            <form id="recaptureForm">
+                                <label for="recapture-student-select">Student</label>
+                                <select id="recapture-student-select" class="form-input" required></select>
+                                <p id="recapture-current-info" class="sub" style="margin-top: -6px;"></p>
+                                <button type="submit" class="btn-submit" id="recapture-form-btn">Start Face Recapture</button>
+                                <div class="feedback-msg" id="recapture-feedback" role="status"></div>
+                            </form>
+                        </div>
+                    </div>
+                </section>
+
+                <section id="records" class="page">
+                    <div class="card toolbar-card">
+                        <div>
+                            <div class="card-heading" style="margin-bottom: 2px;">Attendance Log Ledger</div>
+                            <div class="topbar-sub">Filter by student, registration number, class, or date</div>
+                        </div>
+                        <div class="download-bar">
+                            <search>
+                                <input type="search" id="records-search" class="search-input" placeholder="Filter by name, reg no, status..." aria-label="Filter attendance records">
+                            </search>
+                            <input type="date" id="download-date" class="date-input" aria-label="Attendance date">
+                            <button type="button" id="download-csv-btn" class="btn-download">Download CSV</button>
+                        </div>
+                    </div>
+                    <div class="feedback-msg" id="records-feedback" role="status" style="margin-top:0; margin-bottom:12px;"></div>
+                    <div class="card table-wrap">
+                        <table id="records-table">
+                            <thead><tr><th>Timestamp</th><th>Name</th><th>Reg No</th><th>Class</th><th>Status</th></tr></thead>
+                            <tbody id="records-table-body"></tbody>
+                        </table>
+                    </div>
+                </section>
+
+                <section id="users" class="page">
+                    <div class="two-col-grid">
+                        <div class="card">
+                            <div class="card-heading">Create College ID Account</div>
+                            <form id="createUserForm">
+                                <label for="user-role">College Role</label>
+                                <select id="user-role" class="form-input">
+                                    <option value="admin">Administrative (Full Access)</option>
+                                    <option value="teacher" selected>Teacher (Assigned Students)</option>
+                                    <option value="student">Student (Personal Attendance Portal)</option>
+                                </select>
+                                <div id="student-pick-group" class="hidden">
+                                    <label for="user-student-pick">Pick Enrolled Student (fills College ID)</label>
+                                    <select id="user-student-pick" class="form-input"></select>
+                                </div>
+                                <div class="form-grid-2">
+                                    <div>
+                                        <label for="user-college-id">College ID (Reg No / Staff ID)</label>
+                                        <input type="text" id="user-college-id" class="form-input" required placeholder="e.g. T-101 or 2301320056">
+                                    </div>
+                                    <div>
+                                        <label for="user-username">Username</label>
+                                        <input type="text" id="user-username" class="form-input" required placeholder="e.g. sharma" autocomplete="off">
+                                    </div>
+                                </div>
+                                <label for="user-fullname">Full Name</label>
+                                <input type="text" id="user-fullname" class="form-input" required placeholder="e.g. Prof. Sharma">
+                                <label for="user-email">Email (for OTP delivery, optional in local mode)</label>
+                                <input type="email" id="user-email" class="form-input" placeholder="e.g. user@college.edu">
+                                <label for="user-password">Password</label>
+                                <input type="password" id="user-password" class="form-input" required minlength="4" placeholder="At least 4 characters" autocomplete="new-password">
+                                <label class="toggle-label" for="user-otp-enabled" style="margin-bottom: 16px;">
+                                    <input type="checkbox" id="user-otp-enabled" checked>
+                                    Require 6-digit OTP verification on login
+                                </label>
+                                <button type="submit" class="btn-submit" id="create-user-btn">Create Account</button>
+                                <div class="feedback-msg" id="users-feedback" role="status"></div>
+                            </form>
+                        </div>
+
+                        <div class="card">
+                            <div class="card-heading">Active College Accounts</div>
+                            <div id="users-list-container" class="scrollable-panel"></div>
+                        </div>
+                    </div>
+
+                    <div class="card" style="margin-top: 22px;">
+                        <div class="card-heading">Student Portal, OTP &amp; Teacher Assignments</div>
+                        <div id="assignments-list-container" class="scrollable-panel"></div>
+                    </div>
+                </section>
+            </main>
+        </div>
+    </div>
+
+    <!-- Account Settings Dialog -->
+    <dialog id="settings-modal" closedby="any" aria-labelledby="settings-title">
+        <h1 id="settings-title">Account Settings</h1>
+        <form id="settingsForm">
+            <label for="settings-current-password">Current Password</label>
+            <input type="password" id="settings-current-password" class="form-input" required autocomplete="current-password" autofocus>
+            <label for="settings-new-username">New Username (optional)</label>
+            <input type="text" id="settings-new-username" class="form-input" placeholder="Leave blank to keep current" autocomplete="username">
+            <label for="settings-new-password">New Password (optional)</label>
+            <input type="password" id="settings-new-password" class="form-input" placeholder="Leave blank to keep current" autocomplete="new-password">
+            <div class="feedback-msg error" id="settings-error" role="alert" style="display:none; margin-top:0; margin-bottom:8px;"></div>
+            <div class="dialog-actions">
+                <button type="button" class="btn-logout" style="width:100%;" id="settings-cancel-btn">Cancel</button>
+                <button type="submit" class="btn-submit" id="settings-save-btn">Save</button>
+            </div>
+        </form>
+    </dialog>
+
+    <!-- Shared Confirmation Dialog -->
+    <dialog id="confirm-dialog" closedby="any" aria-labelledby="confirm-dialog-title">
+        <h1 id="confirm-dialog-title">Confirm Action</h1>
+        <p id="confirm-dialog-desc" class="sub"></p>
+        <div class="dialog-actions">
+            <button type="button" class="btn-logout" style="width:100%;" id="confirm-cancel-btn" autofocus>Cancel</button>
+            <button type="button" class="btn-submit" id="confirm-proceed-btn">Confirm</button>
+        </div>
+    </dialog>
+
+    <script src="app.js"></script>
 </body>
 </html>

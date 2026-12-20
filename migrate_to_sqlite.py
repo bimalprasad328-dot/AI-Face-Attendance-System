@@ -23,12 +23,13 @@ import json
 import os
 from werkzeug.security import generate_password_hash
 
-DB_PATH = "faceattend.db"
+BASE_DIR = os.path.dirname(os.path.abspath(__file__))
+DB_PATH = os.path.join(BASE_DIR, "faceattend.db")
 
 # Adjust these to match your actual file locations and format
 SOURCE_FORMAT = "csv"                # "csv" or "json"
-STUDENTS_SOURCE = "students.csv"     # columns/keys: Name, RegNo, Gender, Age
-ATTENDANCE_SOURCE = "attendance.csv" # columns/keys: Timestamp, Name, Status
+STUDENTS_SOURCE = os.path.join(BASE_DIR, "students.csv")     # columns/keys: Name, RegNo, Gender, Age
+ATTENDANCE_SOURCE = os.path.join(BASE_DIR, "attendance.csv") # columns/keys: Timestamp, Name, Status
 
 
 def create_schema(conn):
@@ -39,8 +40,11 @@ def create_schema(conn):
         id INTEGER PRIMARY KEY AUTOINCREMENT,
         username TEXT UNIQUE NOT NULL,
         password_hash TEXT NOT NULL,
-        role TEXT NOT NULL CHECK(role IN ('admin', 'teacher')),
+        role TEXT NOT NULL CHECK(role IN ('admin', 'teacher', 'student')),
         full_name TEXT,
+        college_id TEXT UNIQUE,
+        email TEXT,
+        otp_enabled INTEGER NOT NULL DEFAULT 1,
         created_at TEXT NOT NULL DEFAULT (datetime('now'))
     )
     """)
@@ -70,9 +74,24 @@ def create_schema(conn):
     )
     """)
 
+    cur.execute("""
+    CREATE TABLE IF NOT EXISTS otp_codes (
+        id INTEGER PRIMARY KEY AUTOINCREMENT,
+        user_id INTEGER NOT NULL,
+        otp_hash TEXT NOT NULL,
+        expires_at INTEGER NOT NULL,
+        attempts INTEGER NOT NULL DEFAULT 0,
+        used INTEGER NOT NULL DEFAULT 0,
+        created_at TEXT NOT NULL DEFAULT (datetime('now')),
+        FOREIGN KEY (user_id) REFERENCES users(id)
+    )
+    """)
+
     cur.execute("CREATE INDEX IF NOT EXISTS idx_attendance_timestamp ON attendance(timestamp)")
     cur.execute("CREATE INDEX IF NOT EXISTS idx_attendance_regno ON attendance(reg_no)")
     cur.execute("CREATE INDEX IF NOT EXISTS idx_students_teacher ON students(teacher_id)")
+    cur.execute("CREATE INDEX IF NOT EXISTS idx_otp_user ON otp_codes(user_id)")
+    cur.execute("CREATE INDEX IF NOT EXISTS idx_users_college_id ON users(college_id)")
 
     conn.commit()
     print("Schema created.")
@@ -83,8 +102,8 @@ def seed_default_admin(conn):
     cur.execute("SELECT COUNT(*) FROM users WHERE role = 'admin'")
     if cur.fetchone()[0] == 0:
         cur.execute(
-            "INSERT INTO users (username, password_hash, role, full_name) VALUES (?, ?, ?, ?)",
-            ("admin", generate_password_hash("changeme123"), "admin", "Default Admin")
+            "INSERT INTO users (username, password_hash, role, full_name, college_id, otp_enabled) VALUES (?, ?, ?, ?, ?, ?)",
+            ("admin", generate_password_hash("changeme123"), "admin", "Default Admin", "ADMIN-001", 1)
         )
         conn.commit()
         print("Default admin created -> username: admin | password: changeme123")
@@ -144,19 +163,26 @@ def migrate_attendance(conn):
     for row in rows:
         try:
             name = str(row.get("Name", "")).strip()
+            timestamp = str(row.get("Timestamp", "")).strip()
+            status = str(row.get("Status", "Present")).strip() or "Present"
+            if not name or not timestamp:
+                continue
+
             cur.execute("SELECT reg_no FROM students WHERE name = ? LIMIT 1", (name,))
             match = cur.fetchone()
             reg_no = match[0] if match else None
 
+            existing = cur.execute(
+                "SELECT 1 FROM attendance WHERE name = ? AND timestamp = ? AND status = ? LIMIT 1",
+                (name, timestamp, status),
+            ).fetchone()
+            if existing:
+                continue
+
             cur.execute(
                 """INSERT INTO attendance (reg_no, name, timestamp, status)
                    VALUES (?, ?, ?, ?)""",
-                (
-                    reg_no,
-                    name,
-                    str(row.get("Timestamp", "")).strip(),
-                    str(row.get("Status", "Present")).strip() or "Present",
-                )
+                (reg_no, name, timestamp, status)
             )
             count += 1
         except Exception as e:

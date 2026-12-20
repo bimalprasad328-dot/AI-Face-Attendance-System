@@ -4,13 +4,14 @@ An AI-based attendance management system that uses face recognition to mark atte
 
 ## Features
 
-- **Face enrollment**: register students with their name, registration number, gender, age and class/section
-- **Auto attendance**: live camera face recognition that logs attendance with a timestamp
-- **Dashboard**: overview of attendance activity
-- **Records**: browse attendance history and download it as CSV for a chosen date
-- **Login system with roles**: Admin and Teacher accounts (teachers only see their own students' records)
+- **Face enrollment & recapture**: register students with their name, registration number, gender, age and class/section, or recapture updated face samples anytime
+- **Auto attendance with live overlay**: live camera face recognition with bounding boxes, confidence scores, pause/resume, and optional check-in chime
+- **Manual attendance & student management**: mark Present/Absent manually, search/filter students and records, or remove students cleanly
+- **Dashboard & AI insights**: overview of attendance rate, daily logs, and cached Groq AI summaries
+- **Records**: browse attendance history by date, filter rows, and download as CSV
+- **Login system with college roles & OTP verification**: strictly supports **College Administrative**, **Teacher**, and **Student** accounts verified by College ID + password + 6-digit OTP (delivered via SMTP email when configured, or logged to the server console / `otp_log.txt` locally)
 - **Account settings**: change your username and password from inside the app
-- **AI assistant**: built-in assistant powered by Groq / Llama 3, with support for other providers (Anthropic, OpenAI, Gemini, Mistral, custom endpoints)
+- **Fast startup**: disk-cached face encodings in `dataset/.encodings_cache.json` avoid re-encoding unchanged images on restart
 
 ## Tech Stack
 
@@ -28,8 +29,10 @@ face-detection-clean/
 ├── data_collection.py     # Face capture script used during enrollment
 ├── migrate_to_sqlite.py   # Migrates old CSV data into SQLite
 ├── frontend/
-│   ├── index.html         # Dashboard
-│   └── login.html         # Login page
+│   ├── index.html         # Dashboard & application shell
+│   ├── login.html         # College role & OTP login page
+│   ├── styles.css         # Application layout and styling
+│   └── app.js             # Frontend application logic
 ├── requirements.txt
 └── .env                   # Your API keys (not committed)
 ```
